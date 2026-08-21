@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>NEOLOG — Табель</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        /* ===== CSS ЗМІННІ ДЛЯ ТЕМ ===== */
+        :root {
+            --bg-gradient-1: #f0f4f8;
+            --bg-gradient-2: #d9e2ec;
+            --card-bg: rgba(255,255,255,0.85);
+            --card-border: rgba(255,255,255,0.6);
+            --text-primary: #0b1a30;
+            --text-secondary: #1e2f44;
+            --text-muted: #3d5066;
+            --input-bg: rgba(255,255,255,0.7);
+            --input-border: rgba(0,0,0,0.08);
+            --input-focus: #d32f2f;
+            --shadow: 0 20px 40px -12px rgba(0,20,40,0.25);
+            --btn-primary-bg: #d32f2f;
+            --btn-primary-hover: #b71c1c;
+            --btn-secondary-bg: #0b1a30;
+            --btn-secondary-hover: #1a2f4a;
+            --table-header-bg: #0b1a30;
+            --table-header-text: white;
+            --row-bg: rgba(255,255,255,0.5);
+            --row-hover: rgba(255,255,255,0.9);
+            --stat-highlight-bg: #0b1a30;
+            --stat-highlight-text: white;
+            --toast-bg: #0b1a30;
+            --toast-success: #1e7e34;
+            --toast-error: #b3363a;
+            --shift-1: #d4edda;
+            --shift-1-text: #155724;
+            --shift-2: #fff3cd;
+            --shift-2-text: #856404;
+            --shift-3: #cce5ff;
+            --shift-3-text: #004085;
+            --border-radius: 20px;
+            --transition: 0.25s ease;
+        }
+
+        body.dark {
+            --bg-gradient-1: #1a1a2e;
+            --bg-gradient-2: #16213e;
+            --card-bg: rgba(30,30,50,0.9);
+            --card-border: rgba(255,255,255,0.1);
+            --text-primary: #e8e8f0;
+            --text-secondary: #c0c0d0;
+            --text-muted: #9090a0;
+            --input-bg: rgba(50,50,70,0.7);
+            --input-border: rgba(255,255,255,0.1);
+            --input-focus: #e85a5a;
+            --shadow: 0 20px 40px -12px rgba(0,0,0,0.5);
+            --btn-primary-bg: #c62828;
+            --btn-primary-hover: #b71c1c;
+            --btn-secondary-bg: #2a2a4a;
+            --btn-secondary-hover: #3a3a5a;
+            --table-header-bg: #2a2a4a;
+            --table-header-text: #e8e8f0;
+            --row-bg: rgba(40,40,60,0.5);
+            --row-hover: rgba(60,60,80,0.9);
+            --stat-highlight-bg: #2a2a4a;
+            --stat-highlight-text: #e8e8f0;
+            --toast-bg: #2a2a4a;
+            --toast-success: #1e7e34;
+            --toast-error: #b3363a;
+            --shift-1: #1a3a2a;
+            --shift-1-text: #a0d0a0;
+            --shift-2: #3a3a1a;
+            --shift-2-text: #d0c080;
+            --shift-3: #1a2a3a;
+            --shift-3-text: #80b0d0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.4s ease;
+        }
+        .app-wrapper {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* ===== АВТОРИЗАЦІЯ ===== */
+        .auth-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--border-radius);
+            padding: 30px 25px;
+            box-shadow: var(--shadow);
+            max-width: 420px;
+            width: 100%;
+            margin: 0 auto;
+            border: 1px solid var(--card-border);
+            transition: background 0.4s, border 0.4s;
+        }
+        .auth-container .lang-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .auth-container .lang-btn {
+            background: transparent;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: 0.2s;
+            height: 34px;
+        }
+        .auth-container .lang-btn.active {
+            border-color: #d32f2f;
+            color: #d32f2f;
+            background: transparent;
+        }
+        .auth-container h2 {
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        .auth-container .form-group {
+            margin-bottom: 15px;
+        }
+        .auth-container label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .auth-container input, .auth-container select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--input-border);
+            border-radius: 14px;
+            font-size: 15px;
+            background: var(--input-bg);
+            transition: all 0.2s;
+            height: 48px;
+            color: var(--text-primary);
+        }
+        .auth-container input:focus, .auth-container select:focus {
+            border-color: var(--input-focus);
+            outline: none;
+            background: var(--card-bg);
+            box-shadow: 0 0 0 4px rgba(211,47,47,0.12);
+        }
+        .auth-container .btn {
+            width: 100%;
+            background: var(--btn-primary-bg);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            height: 48px;
+        }
+        .auth-container .btn:hover {
+            background: var(--btn-primary-hover);
+        }
+        .auth-container .btn-secondary {
+            background: var(--btn-secondary-bg);
+        }
+        .auth-container .btn-secondary:hover {
+            background: var(--btn-secondary-hover);
+        }
+        .auth-container .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--input-border);
+            box-shadow: none;
+        }
+        .auth-container .btn-outline:hover {
+            background: var(--row-bg);
+        }
+        .auth-container .auth-switch {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-muted);
+        }
+        .auth-container .auth-switch a {
+            color: var(--btn-primary-bg);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .auth-container .auth-switch a:hover {
+            text-decoration: underline;
+        }
+        .auth-container .error-msg {
+            color: #b3363a;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        .auth-container .success-msg {
+            color: #1e7e34;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        .auth-container .forgot-link {
+            text-align: right;
+            margin-top: 5px;
+        }
+        .auth-container .forgot-link a {
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* ===== ОСНОВНИЙ ДОДАТОК ===== */
+        .app-main {
+            display: none;
+        }
+        .app-main.active {
+            display: block;
+        }
+
+        /* ===== ШАПКА ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 8px 0;
+            border-bottom: 2px solid var(--card-border);
+            flex-wrap: wrap;
+            gap: 12px;
+            transition: border-color 0.4s;
+        }
+        .logo-box {
+            width: 48px; height: 48px;
+            background: var(--btn-primary-bg);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            box-shadow: 0 6px 14px rgba(211,47,47,0.35);
+            flex-shrink: 0;
+            transition: background 0.4s;
+        }
+        .logo-text { color: white; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+        .brand-name {
+            font-size: 26px; font-weight: 700; color: var(--text-primary);
+            letter-spacing: 2px; text-shadow: 0 2px 4px rgba(255,255,255,0.2);
+            margin-right: auto;
+            transition: color 0.4s;
+        }
+        .brand-sub {
+            font-size: 13px; color: var(--text-secondary);
+            background: var(--row-bg);
+            padding: 5px 14px; border-radius: 30px;
+            backdrop-filter: blur(4px);
+            font-weight: 500;
+            border: 1px solid var(--card-border);
+            white-space: nowrap;
+            transition: 0.4s;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .user-info .logout-btn {
+            background: var(--btn-primary-bg);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .user-info .logout-btn:hover {
+            background: var(--btn-primary-hover);
+        }
+        .header .lang-switcher {
+            display: flex;
+            gap: 4px;
+        }
+        .header .lang-btn {
+            background: transparent;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-primary);
+            transition: 0.2s;
+            height: 30px;
+        }
+        .header .lang-btn.active {
+            border-color: #d32f2f;
+            color: #d32f2f;
+            background: transparent;
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 0 6px;
+            transition: transform 0.3s;
+            line-height: 1;
+        }
+        .theme-toggle:hover { transform: scale(1.2); }
+
+        /* ===== КАРТКИ ===== */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--border-radius);
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border: 1px solid var(--card-border);
+            transition: background 0.4s, border 0.4s, box-shadow 0.4s;
+        }
+        .card-title {
+            font-size: 18px; font-weight: 600; color: var(--text-primary);
+            margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+            transition: color 0.4s;
+        }
+        .form-row {
+            display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end;
+        }
+        .form-group {
+            flex: 1 1 150px; min-width: 130px;
+        }
+        .form-group label {
+            display: block; font-size: 13px; font-weight: 600;
+            color: var(--text-secondary); margin-bottom: 5px; letter-spacing: 0.3px;
+            transition: color 0.4s;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%; padding: 11px 14px;
+            border: 1px solid var(--input-border); border-radius: 14px;
+            font-size: 15px;
+            background: var(--input-bg);
+            backdrop-filter: blur(4px);
+            transition: all 0.2s;
+            color: var(--text-primary); font-weight: 500;
+            appearance: none; -webkit-appearance: none;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+            height: 48px;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--input-focus); outline: none; background: var(--card-bg);
+            box-shadow: 0 0 0 4px rgba(211,47,47,0.12);
+        }
+        .flatpickr-calendar { border-radius: 16px !important; box-shadow: 0 20px 40px -12px rgba(0,0,0,0.3) !important; }
+        .flatpickr-day.selected { background: var(--input-focus) !important; border-color: var(--input-focus) !important; }
+        .flatpickr-day.selected:hover { background: var(--btn-primary-hover) !important; }
+        .flatpickr-input { cursor: pointer !important; }
+
+        .btn {
+            background: var(--btn-secondary-bg); color: white; border: none;
+            padding: 0 28px; border-radius: 16px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            transition: 0.25s ease; height: 48px;
+            white-space: nowrap; letter-spacing: 0.5px;
+            box-shadow: 0 6px 14px rgba(11,26,48,0.2);
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 20px -8px rgba(11,26,48,0.3); }
+        .btn:active { transform: translateY(0); }
+        .btn-primary { background: var(--btn-primary-bg); box-shadow: 0 6px 14px rgba(211,47,47,0.3); }
+        .btn-primary:hover { background: var(--btn-primary-hover); box-shadow: 0 10px 20px -6px rgba(211,47,47,0.4); }
+        .btn-success { background: var(--toast-success); box-shadow: 0 6px 14px rgba(30,126,52,0.25); }
+        .btn-success:hover { background: #146c2a; }
+        .btn-danger { background: var(--toast-error); box-shadow: 0 6px 14px rgba(179,54,58,0.2); }
+        .btn-danger:hover { background: #9e2a2e; }
+        .btn-small { height: 36px; padding: 0 14px; font-size: 13px; }
+        .btn-outline { background: transparent; color: var(--text-primary); border: 1px solid var(--input-border); box-shadow: none; }
+        .btn-outline:hover { background: var(--row-bg); transform: none; }
+
+        /* ===== ТАБЛИЦЯ ===== */
+        .table-toolbar {
+            display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px;
+        }
+        .table-toolbar .filters {
+            display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+        }
+        .table-toolbar .filters select {
+            padding: 6px 10px; border-radius: 14px; border: 1px solid var(--input-border);
+            background: var(--input-bg); height: 36px; font-size: 13px; color: var(--text-primary);
+        }
+        .table-wrap {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 380px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.1);
+            -webkit-overflow-scrolling: touch;
+        }
+        table {
+            width: 100%; border-collapse: collapse; font-size: 14px; min-width: 650px;
+        }
+        th {
+            background: var(--table-header-bg); color: var(--table-header-text); padding: 10px 6px;
+            text-align: center; font-weight: 600; letter-spacing: 0.3px;
+            white-space: nowrap; position: sticky; top: 0; z-index: 2;
+            transition: background 0.4s, color 0.4s;
+        }
+        td {
+            padding: 10px 6px; border-bottom: 1px solid var(--input-border);
+            text-align: center; color: var(--text-primary);
+            background: var(--row-bg);
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+        tr:hover td { background: var(--row-hover); }
+        .shift-indicator {
+            display: inline-block; font-weight: 600;
+            padding: 3px 12px; border-radius: 30px;
+            background: #eef2f7; font-size: 12px;
+        }
+        .shift-1 { background: var(--shift-1); color: var(--shift-1-text); }
+        .shift-2 { background: var(--shift-2); color: var(--shift-2-text); }
+        .shift-3 { background: var(--shift-3); color: var(--shift-3-text); }
+        .empty-msg {
+            text-align: center; color: var(--text-muted); padding: 30px;
+            font-style: italic; background: var(--row-bg);
+            white-space: normal;
+        }
+        .total-all {
+            font-size: 18px; font-weight: 700; color: var(--text-primary);
+            text-align: right; padding: 14px 8px 4px;
+            transition: color 0.4s;
+        }
+
+        /* ===== СТАТИСТИКА ===== */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px; margin-top: 8px;
+        }
+        .stat-item {
+            background: var(--row-bg);
+            backdrop-filter: blur(4px);
+            padding: 12px 8px; border-radius: 14px;
+            text-align: center; border: 1px solid var(--card-border);
+            transition: 0.3s;
+        }
+        .stat-item:hover { transform: scale(1.02); }
+        .stat-item .num { font-size: 24px; font-weight: 800; color: var(--text-primary); }
+        .stat-item .label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+        .stat-highlight { background: var(--stat-highlight-bg); border: none; }
+        .stat-highlight .num { color: var(--stat-highlight-text); }
+        .stat-highlight .label { color: var(--text-muted); }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            background: var(--toast-bg); color: white; padding: 12px 20px;
+            border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            font-weight: 500; animation: slideIn 0.3s ease;
+            max-width: 320px; backdrop-filter: blur(8px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .toast.success { background: var(--toast-success); }
+        .toast.error { background: var(--toast-error); }
+        .toast.info { background: var(--toast-bg); }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== АДМІН-ПАНЕЛЬ (модальне вікно) ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            max-width: 700px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        .modal h2 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .modal .user-item {
+            display: flex;
+            flex-direction: column;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--input-border);
+            gap: 8px;
+        }
+        .modal .user-item .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .modal .user-item .user-info .login {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .modal .user-item .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .modal .user-item .actions .btn {
+            height: 32px;
+            font-size: 12px;
+            padding: 0 12px;
+        }
+        .change-pass-container {
+            width: 100%;
+            margin-top: 6px;
+            padding: 8px 0;
+            border-top: 1px dashed var(--input-border);
+        }
+        .change-pass-container .question-display {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .change-pass-container .pass-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .change-pass-container .pass-fields input {
+            flex: 1 1 140px;
+            min-width: 120px;
+            height: 32px;
+            padding: 0 8px;
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .header { gap: 8px; margin-bottom: 18px; }
+            .logo-box { width: 40px; height: 40px; margin-right: 4px; }
+            .logo-text { font-size: 22px; }
+            .brand-name { font-size: 20px; letter-spacing: 1px; margin-right: 0; }
+            .brand-sub { font-size: 11px; padding: 4px 10px; order: 10; width: 100%; text-align: center; white-space: normal; }
+            .user-info { font-size: 14px; flex-wrap: wrap; }
+            .card { padding: 16px; border-radius: 16px; margin-bottom: 18px; }
+            .card-title { font-size: 16px; margin-bottom: 12px; }
+            .form-row { flex-direction: column; gap: 10px; }
+            .form-group { flex: 1 1 100% !important; min-width: unset; width: 100%; }
+            .form-group input, .form-group select { height: 44px; font-size: 15px; padding: 10px 12px; }
+            .btn { width: 100%; height: 44px; font-size: 15px; padding: 0 16px; }
+            .table-wrap { max-height: 320px; }
+            table { font-size: 12px; min-width: 600px; }
+            th { padding: 8px 4px; font-size: 11px; }
+            td { padding: 8px 4px; font-size: 12px; }
+            .shift-indicator { font-size: 10px; padding: 2px 8px; }
+            .total-all { font-size: 16px; padding: 12px 4px 0; }
+            .btn-small { height: 30px; font-size: 11px; padding: 0 10px; }
+            .stats-grid { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+            .stat-item .num { font-size: 20px; }
+            .stat-item .label { font-size: 11px; }
+            .table-toolbar { flex-direction: column; align-items: stretch; }
+            .table-toolbar .filters { flex-wrap: wrap; }
+            .flatpickr-calendar { width: 100% !important; max-width: 320px !important; left: 50% !important; transform: translateX(-50%) !important; border-radius: 16px !important; }
+            .toast-container { top: 10px; right: 10px; left: 10px; }
+            .toast { max-width: 100%; }
+            .auth-container { padding: 20px 15px; }
+            .auth-container .lang-switcher { margin-bottom: 15px; }
+            .modal { padding: 20px; }
+            .modal .user-item .user-info { flex-direction: column; align-items: stretch; }
+            .modal .user-item .actions { flex-wrap: wrap; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+            .brand-name { font-size: 17px; }
+            .logo-box { width: 34px; height: 34px; }
+            .logo-text { font-size: 18px; }
+            .card { padding: 12px; border-radius: 12px; margin-bottom: 14px; }
+            .form-group input, .form-group select { height: 40px; font-size: 14px; padding: 8px 10px; border-radius: 10px; }
+            .btn { height: 40px; font-size: 14px; }
+            .table-wrap { max-height: 280px; }
+            table { font-size: 10px; min-width: 480px; }
+            th { font-size: 10px; padding: 6px 2px; }
+            td { font-size: 10px; padding: 6px 2px; }
+            .shift-indicator { font-size: 9px; padding: 2px 6px; }
+            .stats-grid { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; }
+            .stat-item { padding: 8px 4px; }
+            .stat-item .num { font-size: 16px; }
+            .stat-item .label { font-size: 10px; }
+            .total-all { font-size: 14px; }
+            .brand-sub { font-size: 10px; padding: 3px 8px; }
+            .user-info .logout-btn { font-size: 11px; padding: 4px 10px; }
+            .modal .user-item .actions input { width: 100%; }
+            .change-pass-container .pass-fields input { flex: 1 1 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+
+    <!-- ========== АВТОРИЗАЦІЯ ========== -->
+    <div id="authContainer" class="auth-container">
+        <div class="lang-switcher">
+            <button class="lang-btn active" data-lang="uk" id="authLangUk">UA</button>
+            <button class="lang-btn" data-lang="pl" id="authLangPl">PL</button>
+        </div>
+        <h2 id="authTitle">Вхід до NEOLOG</h2>
+
+        <div id="loginForm">
+            <div class="form-group">
+                <label id="loginLabel">Логін</label>
+                <input type="text" id="loginInput" placeholder="Введіть логін" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label id="passwordLabel">Пароль</label>
+                <input type="password" id="passwordInput" placeholder="Введіть пароль" autocomplete="current-password">
+            </div>
+            <div class="forgot-link"><a id="forgotLink">Забули пароль?</a></div>
+            <div id="authError" class="error-msg">Неправильний логін або пароль</div>
+            <button class="btn" id="loginBtn">Увійти</button>
+            <div class="auth-switch">
+                <span id="noAccount">Немає акаунта?</span> <a id="switchToRegister">Зареєструватися</a>
+            </div>
+        </div>
+
+        <div id="registerForm" style="display:none;">
+            <div class="form-group">
+                <label id="regLoginLabel">Логін</label>
+                <input type="text" id="regLoginInput" placeholder="Придумайте логін" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label id="regPasswordLabel">Пароль</label>
+                <input type="password" id="regPasswordInput" placeholder="Придумайте пароль" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label id="regPasswordConfirmLabel">Підтвердіть пароль</label>
+                <input type="password" id="regPasswordConfirm" placeholder="Повторіть пароль" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label id="regQuestionLabel">Секретне питання</label>
+                <select id="regQuestion">
+                    <option value="Ваше улюблене місто?">Ваше улюблене місто?</option>
+                    <option value="Ім'я вашого першого домашнього улюбленця?">Ім'я вашого першого домашнього улюбленця?</option>
+                    <option value="Прізвище вчителя в школі?">Прізвище вчителя в школі?</option>
+                    <option value="Місце народження матері?">Місце народження матері?</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="regAnswerLabel">Відповідь на питання</label>
+                <input type="text" id="regAnswer" placeholder="Введіть відповідь">
+            </div>
+            <div id="regError" class="error-msg">Помилка реєстрації</div>
+            <div id="regSuccess" class="success-msg">Реєстрація успішна! Тепер увійдіть.</div>
+            <button class="btn btn-secondary" id="registerBtn">Зареєструватися</button>
+            <div class="auth-switch">
+                <span id="haveAccount">Вже є акаунт?</span> <a id="switchToLogin">Увійти</a>
+            </div>
+        </div>
+
+        <div id="resetForm" style="display:none;">
+            <div class="form-group">
+                <label id="resetLoginLabel">Логін</label>
+                <input type="text" id="resetLogin" placeholder="Введіть ваш логін">
+            </div>
+            <div class="form-group">
+                <label id="resetQuestionLabel">Секретне питання</label>
+                <select id="resetQuestion"></select>
+            </div>
+            <div class="form-group">
+                <label id="resetAnswerLabel">Відповідь</label>
+                <input type="text" id="resetAnswer" placeholder="Введіть відповідь">
+            </div>
+            <div id="resetError" class="error-msg">Неправильна відповідь або користувача не знайдено</div>
+            <div id="resetSuccess" class="success-msg">Відповідь правильна! Тепер введіть новий пароль.</div>
+            <div class="form-group" id="resetNewPassGroup">
+                <label id="resetNewPassLabel">Новий пароль</label>
+                <input type="password" id="resetNewPass" placeholder="Введіть новий пароль">
+                <label id="resetNewPassConfirmLabel">Підтвердіть</label>
+                <input type="password" id="resetNewPassConfirm" placeholder="Повторіть новий пароль">
+                <button class="btn btn-secondary" id="resetSaveBtn" style="margin-top:10px;">Змінити пароль</button>
+            </div>
+            <div style="margin-top:15px; text-align:center;">
+                <button class="btn btn-secondary" id="resetBackBtn" style="width:auto; padding:0 28px;">Повернутися назад</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ОСНОВНИЙ ДОДАТОК ========== -->
+    <div id="appMain" class="app-main">
+
+        <!-- ШАПКА -->
+        <header class="header">
+            <div class="logo-box"><span class="logo-text">N</span></div>
+            <span class="brand-name">NEOLOG</span>
+            <span class="brand-sub" id="brandSub">Облік робочого часу</span>
+            <div class="user-info">
+                <span id="userDisplay"></span>
+                <button class="logout-btn" id="logoutBtn">Вийти</button>
+                <button class="theme-toggle" id="themeToggle" title="Перемкнути тему">🌙</button>
+                <button class="logout-btn" id="adminBtn" style="background:#0b1a30; display:none;">👑 Управління</button>
+            </div>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="uk" id="langUk">UA</button>
+                <button class="lang-btn" data-lang="pl" id="langPl">PL</button>
+            </div>
+        </header>
+
+        <!-- ФОРМА -->
+        <div class="card">
+            <div class="form-row">
+                <div class="form-group">
+                    <label id="labelDate">📅 Дата</label>
+                    <input type="text" id="inputDate" placeholder="Оберіть дату">
+                </div>
+                <div class="form-group">
+                    <label id="labelShift">🔄 Зміна</label>
+                    <select id="inputShift">
+                        <option value="1">Перша (06:00–14:00)</option>
+                        <option value="3">Нічна (22:00–06:00)</option>
+                        <option value="2">Друга (14:00–22:00)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="labelStart">⏰ Початок</label>
+                    <select id="inputStart"></select>
+                </div>
+                <div class="form-group">
+                    <label id="labelEnd">⏰ Кінець</label>
+                    <select id="inputEnd"></select>
+                </div>
+                <div class="form-group" style="flex: 2; min-width: 180px;">
+                    <label id="labelComment">📝 Коментар</label>
+                    <input type="text" id="inputComment" placeholder="Що робили?">
+                </div>
+                <div class="form-group" style="flex: 0 0 auto; display: flex; gap: 8px;">
+                    <button class="btn btn-primary" id="addBtn">➕ Додати</button>
+                    <button class="btn btn-outline" id="cancelBtn" style="display:none;">✖ Скасувати</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ТАБЛИЦЯ -->
+        <div class="card">
+            <div class="table-toolbar">
+                <h3 id="tableTitle" style="color:var(--text-primary); font-weight: 700; font-size: 17px; margin:0;">Всі записи</h3>
+                <div class="filters">
+                    <select id="filterMonth"></select>
+                    <select id="filterYear"></select>
+                    <button class="btn btn-danger btn-small" id="clearAllBtn" style="background:var(--toast-error);">🗑 Очистити всі</button>
+                    <button class="btn btn-success btn-small" id="excelBtn">📊 Excel</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th id="thDate">Дата</th>
+                            <th id="thDay">День</th>
+                            <th id="thShift">Зміна</th>
+                            <th id="thStart">Початок</th>
+                            <th id="thEnd">Кінець</th>
+                            <th id="thTotal">Всього</th>
+                            <th id="thOvertime">+50%</th>
+                            <th id="thWeekend">+100%</th>
+                            <th id="thNight">+20%</th>
+                            <th id="thComment">Комент</th>
+                            <th id="thAction">Дія</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div id="totalDisplay" class="total-all">Загалом годин: 0</div>
+        </div>
+
+        <!-- СТАТИСТИКА -->
+        <div class="card">
+            <h3 id="statsTitle" class="card-title">📊 Підсумкова статистика</h3>
+            <div id="statsContainer" class="stats-grid"></div>
+        </div>
+
+    </div> <!-- .app-main -->
+</div> <!-- .app-wrapper -->
+
+<!-- ========== АДМІН-ПАНЕЛЬ (МОДАЛЬНЕ ВІКНО) ========== -->
+<div class="modal-overlay" id="adminModal">
+    <div class="modal">
+        <h2>
+            <span id="adminModalTitle">👑 Управління користувачами</span>
+            <button class="close-btn" id="adminModalClose">&times;</button>
+        </h2>
+        <div id="adminUserList"></div>
+    </div>
+</div>
+
+<!-- TOAST КОНТЕЙНЕР -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/uk.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pl.js"></script>
+<script>
+    // ============================================================
+    // ТЕМНА ТЕМА
+    // ============================================================
+    function toggleTheme() {
+        const body = document.body;
+        body.classList.toggle('dark');
+        const isDark = body.classList.contains('dark');
+        localStorage.setItem('neolog_theme', isDark ? 'dark' : 'light');
+        document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function loadTheme() {
+        const theme = localStorage.getItem('neolog_theme') || 'light';
+        if (theme === 'dark') {
+            document.body.classList.add('dark');
+            document.getElementById('themeToggle').textContent = '☀️';
+        } else {
+            document.body.classList.remove('dark');
+            document.getElementById('themeToggle').textContent = '🌙';
+        }
+    }
+
+    // ============================================================
+    // TOAST
+    // ============================================================
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(40px)';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // ============================================================
+    // ХЕШУВАННЯ ПАРОЛЯ + СІЛЬ
+    // ============================================================
+    async function hashPassword(password, salt) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(password + salt);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function generateSalt() {
+        const array = new Uint8Array(16);
+        crypto.getRandomValues(array);
+        return Array.from(array).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function generateRandomPassword(length = 8) {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()';
+        let result = '';
+        for (let i = 0; i < length; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+    }
+
+    // ============================================================
+    // АВТОРИЗАЦІЯ
+    // ============================================================
+    const USERS_KEY = 'neolog_users';
+
+    async function getUsers() {
+        const data = localStorage.getItem(USERS_KEY);
+        if (data) {
+            try { return JSON.parse(data); } catch(e) { return []; }
+        }
+        const saltAdmin = generateSalt();
+        const saltUser = generateSalt();
+        const defaultUsers = [
+            { login: 'admin', password: await hashPassword('admin', saltAdmin), salt: saltAdmin, question: 'Ваше улюблене місто?', answer: 'Kyiv' },
+            { login: 'user', password: await hashPassword('user', saltUser), salt: saltUser, question: 'Ваше улюблене місто?', answer: 'Lviv' }
+        ];
+        localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
+        return defaultUsers;
+    }
+
+    async function saveUsers(users) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    let currentUser = null;
+
+    // Елементи
+    const authContainer = document.getElementById('authContainer');
+    const appMain = document.getElementById('appMain');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const resetForm = document.getElementById('resetForm');
+    const loginInput = document.getElementById('loginInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const authError = document.getElementById('authError');
+    const switchToRegister = document.getElementById('switchToRegister');
+    const switchToLogin = document.getElementById('switchToLogin');
+    const forgotLink = document.getElementById('forgotLink');
+    const resetLogin = document.getElementById('resetLogin');
+    const resetQuestion = document.getElementById('resetQuestion');
+    const resetAnswer = document.getElementById('resetAnswer');
+    const resetError = document.getElementById('resetError');
+    const resetSuccess = document.getElementById('resetSuccess');
+    const resetNewPassGroup = document.getElementById('resetNewPassGroup');
+    const resetNewPass = document.getElementById('resetNewPass');
+    const resetNewPassConfirm = document.getElementById('resetNewPassConfirm');
+    const resetSaveBtn = document.getElementById('resetSaveBtn');
+    const resetBackBtn = document.getElementById('resetBackBtn');
+    const regLoginInput = document.getElementById('regLoginInput');
+    const regPasswordInput = document.getElementById('regPasswordInput');
+    const regPasswordConfirm = document.getElementById('regPasswordConfirm');
+    const regQuestion = document.getElementById('regQuestion');
+    const regAnswer = document.getElementById('regAnswer');
+    const registerBtn = document.getElementById('registerBtn');
+    const regError = document.getElementById('regError');
+    const regSuccess = document.getElementById('regSuccess');
+    const userDisplay = document.getElementById('userDisplay');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const themeToggle = document.getElementById('themeToggle');
+    const adminBtn = document.getElementById('adminBtn');
+    const adminModal = document.getElementById('adminModal');
+    const adminModalClose = document.getElementById('adminModalClose');
+    const adminUserList = document.getElementById('adminUserList');
+
+    // Перемикачі мови на авторизації
+    const authLangUk = document.getElementById('authLangUk');
+    const authLangPl = document.getElementById('authLangPl');
+
+    function showLoginForm() {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        resetForm.style.display = 'none';
+        document.getElementById('authTitle').textContent = translations.authLoginTitle;
+        authError.style.display = 'none';
+        regError.style.display = 'none';
+        regSuccess.style.display = 'none';
+        resetError.style.display = 'none';
+        resetSuccess.style.display = 'none';
+    }
+
+    function showRegisterForm() {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        resetForm.style.display = 'none';
+        document.getElementById('authTitle').textContent = translations.authRegisterTitle;
+        authError.style.display = 'none';
+        regError.style.display = 'none';
+        regSuccess.style.display = 'none';
+    }
+
+    function showResetForm() {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'none';
+        resetForm.style.display = 'block';
+        document.getElementById('authTitle').textContent = translations.authResetTitle;
+        resetError.style.display = 'none';
+        resetSuccess.style.display = 'none';
+        resetNewPassGroup.style.display = 'block';
+        const login = resetLogin.value.trim();
+        if (login) loadUserQuestion(login);
+    }
+
+    async function loadUserQuestion(login) {
+        const users = await getUsers();
+        const user = users.find(u => u.login === login);
+        if (user) {
+            resetQuestion.innerHTML = `<option value="${user.question}">${user.question}</option>`;
+        } else {
+            resetQuestion.innerHTML = `<option value="">${translations.userNotFoundSelect}</option>`;
+        }
+    }
+
+    resetLogin.addEventListener('input', function() {
+        const login = this.value.trim();
+        if (login) loadUserQuestion(login);
+    });
+
+    switchToRegister.addEventListener('click', showRegisterForm);
+    switchToLogin.addEventListener('click', showLoginForm);
+    forgotLink.addEventListener('click', showResetForm);
+    resetBackBtn.addEventListener('click', showLoginForm); // нова кнопка
+
+    // ===== ВХІД =====
+    async function login() {
+        const login = loginInput.value.trim();
+        const password = passwordInput.value.trim();
+        if (!login || !password) {
+            authError.textContent = translations.alertEmptyFields;
+            authError.style.display = 'block';
+            return;
+        }
+        const users = await getUsers();
+        const user = users.find(u => u.login === login);
+        if (!user) {
+            authError.textContent = translations.alertWrongLogin;
+            authError.style.display = 'block';
+            return;
+        }
+
+        let hashed;
+        if (user.salt) {
+            hashed = await hashPassword(password, user.salt);
+        } else {
+            hashed = await hashPassword(password, '');
+        }
+
+        if (hashed !== user.password) {
+            authError.textContent = translations.alertWrongLogin;
+            authError.style.display = 'block';
+            return;
+        }
+
+        if (!user.salt) {
+            const newSalt = generateSalt();
+            const newHash = await hashPassword(password, newSalt);
+            user.salt = newSalt;
+            user.password = newHash;
+            await saveUsers(users);
+        }
+
+        authError.style.display = 'none';
+        currentUser = user.login;
+        localStorage.setItem('neolog_current_user', currentUser);
+        location.reload();
+    }
+
+    // ===== РЕЄСТРАЦІЯ =====
+    async function register() {
+        const login = regLoginInput.value.trim();
+        const password = regPasswordInput.value.trim();
+        const confirm = regPasswordConfirm.value.trim();
+        const question = regQuestion.value;
+        const answer = regAnswer.value.trim();
+
+        if (!login || !password || !confirm || !answer) {
+            regError.textContent = translations.alertEmptyFields;
+            regError.style.display = 'block';
+            return;
+        }
+        if (password !== confirm) {
+            regError.textContent = translations.alertPasswordsMatch;
+            regError.style.display = 'block';
+            return;
+        }
+        if (login.length < 3) {
+            regError.textContent = translations.alertLoginShort;
+            regError.style.display = 'block';
+            return;
+        }
+        if (password.length < 3) {
+            regError.textContent = translations.alertPasswordShort;
+            regError.style.display = 'block';
+            return;
+        }
+        const users = await getUsers();
+        if (users.find(u => u.login === login)) {
+            regError.textContent = translations.alertUserExists;
+            regError.style.display = 'block';
+            return;
+        }
+        const salt = generateSalt();
+        const hashed = await hashPassword(password, salt);
+        users.push({ login, password: hashed, salt, question, answer });
+        await saveUsers(users);
+        regError.style.display = 'none';
+        regSuccess.style.display = 'block';
+        showToast(translations.registerSuccess, 'success');
+        setTimeout(() => {
+            showLoginForm();
+            loginInput.value = login;
+            passwordInput.value = '';
+        }, 1500);
+    }
+
+    // ===== ВІДНОВЛЕННЯ ПАРОЛЯ (ОДИН КРОК) =====
+    async function handleResetPassword() {
+        const login = resetLogin.value.trim();
+        const question = resetQuestion.value;
+        const answer = resetAnswer.value.trim();
+        const newPass = resetNewPass.value.trim();
+        const confirmPass = resetNewPassConfirm.value.trim();
+
+        if (!login || !answer || !newPass || !confirmPass) {
+            resetError.textContent = translations.alertEmptyFields;
+            resetError.style.display = 'block';
+            resetSuccess.style.display = 'none';
+            return;
+        }
+        if (newPass !== confirmPass) {
+            resetError.textContent = translations.alertPasswordsMatch;
+            resetError.style.display = 'block';
+            resetSuccess.style.display = 'none';
+            return;
+        }
+        if (newPass.length < 3) {
+            resetError.textContent = translations.alertPasswordShort;
+            resetError.style.display = 'block';
+            resetSuccess.style.display = 'none';
+            return;
+        }
+
+        const users = await getUsers();
+        const user = users.find(u => u.login === login);
+        if (!user) {
+            resetError.textContent = translations.alertUserNotFound;
+            resetError.style.display = 'block';
+            resetSuccess.style.display = 'none';
+            return;
+        }
+
+        if (user.question !== question || user.answer.toLowerCase() !== answer.toLowerCase()) {
+            resetError.textContent = translations.alertWrongAnswer;
+            resetError.style.display = 'block';
+            resetSuccess.style.display = 'none';
+            return;
+        }
+
+        const salt = generateSalt();
+        user.password = await hashPassword(newPass, salt);
+        user.salt = salt;
+        await saveUsers(users);
+
+        resetError.style.display = 'none';
+        resetSuccess.textContent = translations.passwordChanged;
+        resetSuccess.style.display = 'block';
+        showToast(translations.passwordChanged, 'success');
+
+        setTimeout(() => {
+            showLoginForm();
+            loginInput.value = login;
+            passwordInput.value = '';
+        }, 1500);
+    }
+
+    // ===== АДМІН-ПАНЕЛЬ (оновлена) =====
+    async function renderAdminPanel() {
+        const users = await getUsers();
+        const t = translations;
+        if (users.length === 0) {
+            adminUserList.innerHTML = `<p>${t.adminNoUsers}</p>`;
+            return;
+        }
+        let html = '';
+        users.forEach(u => {
+            const isSelf = u.login === currentUser;
+            html += `
+                <div class="user-item" data-login="${u.login}">
+                    <div class="user-info">
+                        <span class="login">${u.login} ${isSelf ? ' (ви)' : ''}</span>
+                        <div class="actions">
+                            <button class="btn btn-primary btn-small admin-change-pass" data-login="${u.login}">${t.adminChangePass}</button>
+                            <div class="change-pass-container" style="display:none;">
+                                <div class="question-display">${t.adminQuestionLabel}: ${u.question}</div>
+                                <div class="pass-fields">
+                                    <input type="password" class="new-pass-input" placeholder="${t.adminNewPassPlaceholder}">
+                                    <input type="password" class="new-pass-confirm-input" placeholder="${t.adminConfirmPassPlaceholder}">
+                                    <button class="btn btn-success btn-small admin-save-pass" data-login="${u.login}">${t.adminSavePass}</button>
+                                    <button class="btn btn-outline btn-small admin-cancel-pass">${t.adminCancel}</button>
+                                </div>
+                            </div>
+                            ${!isSelf ? `<button class="btn btn-danger btn-small admin-delete-user" data-login="${u.login}">${t.adminDelete}</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        adminUserList.innerHTML = html;
+
+        // Обробники подій
+
+        // Кнопка "Змінити пароль" – показуємо контейнер, ховаємо кнопку
+        adminUserList.querySelectorAll('.admin-change-pass').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const container = this.closest('.actions').querySelector('.change-pass-container');
+                container.style.display = 'block';
+                this.style.display = 'none';
+                // Очищаємо поля
+                const inputs = container.querySelectorAll('input');
+                inputs.forEach(inp => inp.value = '');
+            });
+        });
+
+        // Кнопка "Скасувати" – ховаємо контейнер, показуємо кнопку "Змінити пароль"
+        adminUserList.querySelectorAll('.admin-cancel-pass').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const container = this.closest('.change-pass-container');
+                container.style.display = 'none';
+                const changeBtn = container.closest('.actions').querySelector('.admin-change-pass');
+                changeBtn.style.display = 'inline-flex';
+            });
+        });
+
+        // Кнопка "Зберегти" – зміна паролю
+        adminUserList.querySelectorAll('.admin-save-pass').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const container = this.closest('.change-pass-container');
+                const login = this.dataset.login;
+                const passInput = container.querySelector('.new-pass-input');
+                const confirmInput = container.querySelector('.new-pass-confirm-input');
+                const newPass = passInput.value.trim();
+                const confirmPass = confirmInput.value.trim();
+
+                if (!newPass || !confirmPass) {
+                    showToast(translations.alertEmptyFields, 'error');
+                    return;
+                }
+                if (newPass !== confirmPass) {
+                    showToast(translations.alertPasswordsMatch, 'error');
+                    return;
+                }
+                if (newPass.length < 3) {
+                    showToast(translations.alertPasswordShort, 'error');
+                    return;
+                }
+
+                const users = await getUsers();
+                const user = users.find(u => u.login === login);
+                if (!user) {
+                    showToast(translations.alertUserNotFound, 'error');
+                    return;
+                }
+
+                const salt = generateSalt();
+                user.password = await hashPassword(newPass, salt);
+                user.salt = salt;
+                await saveUsers(users);
+
+                showToast(`${translations.adminPassChanged} "${login}"`, 'success');
+
+                // Згортаємо
+                container.style.display = 'none';
+                const changeBtn = container.closest('.actions').querySelector('.admin-change-pass');
+                changeBtn.style.display = 'inline-flex';
+            });
+        });
+
+        // Видалення користувача (без змін)
+        adminUserList.querySelectorAll('.admin-delete-user').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const login = this.dataset.login;
+                if (!confirm(`${translations.adminDeleteConfirm} "${login}"?`)) return;
+                if (login === currentUser) { showToast(translations.adminSelfDelete, 'error'); return; }
+                let users = await getUsers();
+                users = users.filter(u => u.login !== login);
+                await saveUsers(users);
+                showToast(translations.adminUserDeleted.replace('{login}', login), 'info');
+                renderAdminPanel();
+            });
+        });
+    }
+
+    adminBtn.addEventListener('click', function() {
+        adminModal.classList.add('active');
+        renderAdminPanel();
+    });
+    adminModalClose.addEventListener('click', function() {
+        adminModal.classList.remove('active');
+    });
+    adminModal.addEventListener('click', function(e) {
+        if (e.target === this) this.classList.remove('active');
+    });
+
+    // ===== ВИХІД =====
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('neolog_current_user');
+        location.reload();
+    }
+
+    // ===== ПОКАЗ ДОДАТКУ / АВТОРИЗАЦІЇ =====
+    function showApp() {
+        authContainer.style.display = 'none';
+        appMain.classList.add('active');
+        userDisplay.textContent = currentUser;
+        if (currentUser === 'admin') {
+            adminBtn.style.display = 'inline-block';
+        } else {
+            adminBtn.style.display = 'none';
+        }
+        loadRecords();
+        initFlatpickr(currentLang);
+        applyTranslations();
+        populateFilterSelects();
+        applyFilter();
+    }
+
+    function showAuth() {
+        authContainer.style.display = 'block';
+        appMain.classList.remove('active');
+        showLoginForm();
+        loginInput.value = '';
+        passwordInput.value = '';
+        authError.style.display = 'none';
+        regError.style.display = 'none';
+        regSuccess.style.display = 'none';
+    }
+
+    async function checkAuth() {
+        const savedUser = localStorage.getItem('neolog_current_user');
+        if (savedUser) {
+            const users = await getUsers();
+            if (users.find(u => u.login === savedUser)) {
+                currentUser = savedUser;
+                showApp();
+                return true;
+            } else {
+                localStorage.removeItem('neolog_current_user');
+            }
+        }
+        showAuth();
+        return false;
+    }
+
+    // ============================================================
+    // ПЕРЕКЛАДИ (оновлені)
+    // ============================================================
+    const LANG = {
+        uk: {
+            brandSub: 'Облік робочого часу',
+            labelDate: '📅 Дата',
+            labelShift: '🔄 Зміна',
+            labelStart: '⏰ Початок',
+            labelEnd: '⏰ Кінець',
+            labelComment: '📝 Коментар',
+            addBtn: '➕ Додати',
+            updateBtn: '💾 Оновити',
+            cancelBtn: '✖ Скасувати',
+            tableTitle: 'Всі записи',
+            excelBtn: '📊 Excel',
+            clearAllBtn: '🗑 Очистити всі',
+            thDate: 'Дата',
+            thDay: 'День',
+            thShift: 'Зміна',
+            thStart: 'Початок',
+            thEnd: 'Кінець',
+            thTotal: 'Всього',
+            thOvertime: '+50%',
+            thWeekend: '+100%',
+            thNight: '+20%',
+            thComment: 'Комент',
+            thAction: 'Дія',
+            statsTitle: '📊 Підсумкова статистика',
+            statsTotal: 'Всього годин',
+            statsOvertime: 'Надгодини +50%',
+            statsWeekend: 'Надгодини +100%',
+            statsNight: 'Нічні (+20%)',
+            totalPrefix: 'Загалом годин:',
+            emptyMsg: 'Записів поки немає. Додайте перший!',
+            shift1: 'Перша',
+            shift2: 'Друга',
+            shift3: 'Нічна',
+            days: ['Неділя','Понеділок','Вівторок','Середа','Четвер',"П'ятниця",'Субота'],
+            months: ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'],
+            alertNoDate: 'Виберіть дату.',
+            alertNoTime: 'Оберіть час початку та кінця.',
+            alertShort: 'Тривалість роботи має бути не менше 0,5 години.',
+            alertDelete: 'Видалити запис?',
+            alertDeleteAll: 'Видалити ВСІ записи? Це незворотна дія.',
+            alertNoRecords: 'Немає записів за вибраний місяць.',
+            placeholder: 'Що робили?',
+            datePlaceholder: 'Оберіть дату',
+            authLoginTitle: 'Вхід до NEOLOG',
+            authRegisterTitle: 'Реєстрація в NEOLOG',
+            authResetTitle: 'Відновлення пароля',
+            authLoginBtn: 'Увійти',
+            authRegisterBtn: 'Зареєструватися',
+            authSwitchLogin: 'Вже є акаунт? Увійти',
+            authSwitchRegister: 'Немає акаунта? Зареєструватися',
+            duplicateError: 'Запис на цю дату та зміну вже існує. Бажаєте відредагувати його?',
+            excelFilename: 'Табель_',
+            alertEmptyFields: 'Заповніть всі поля',
+            alertWrongLogin: 'Неправильний логін або пароль',
+            alertPasswordsMatch: 'Паролі не співпадають',
+            alertLoginShort: 'Логін має містити щонайменше 3 символи',
+            alertPasswordShort: 'Пароль має містити щонайменше 3 символи',
+            alertUserExists: 'Користувач з таким логіном вже існує',
+            alertUserNotFound: 'Користувача не знайдено',
+            alertWrongAnswer: 'Неправильна відповідь на питання',
+            resetCorrectAnswer: 'Відповідь правильна! Введіть новий пароль.',
+            passwordChanged: 'Пароль змінено! Тепер увійдіть.',
+            registerSuccess: 'Реєстрація успішна! Тепер увійдіть.',
+            confirmEdit: 'Ви впевнені, що хочете оновити цей запис?',
+            editSuccess: 'Запис оновлено',
+            addSuccess: 'Запис додано',
+            deleteSuccess: 'Запис видалено',
+            clearSuccess: 'Всі записи очищено',
+            excelSuccess: 'Excel експортовано ({count} записів)',
+            adminTitle: 'Управління користувачами',
+            adminNoUsers: 'Немає зареєстрованих користувачів.',
+            adminChangePass: 'Змінити пароль',
+            adminSavePass: 'Зберегти',
+            adminCancel: 'Скасувати',
+            adminQuestionLabel: 'Секретне питання',
+            adminDelete: 'Видалити',
+            adminDeleteConfirm: 'Видалити обліковий запис "{login}"? Це незворотна дія.',
+            adminSelfDelete: 'Не можна видалити себе',
+            adminUserDeleted: 'Користувача "{login}" видалено.',
+            adminPassChanged: 'Пароль змінено для',
+            adminNewPassPlaceholder: 'Новий пароль',
+            adminConfirmPassPlaceholder: 'Підтвердіть пароль',
+            userNotFoundSelect: 'Користувача не знайдено',
+            loginLabel: 'Логін',
+            passwordLabel: 'Пароль',
+            regLoginLabel: 'Логін',
+            regPasswordLabel: 'Пароль',
+            regPasswordConfirmLabel: 'Підтвердіть пароль',
+            regQuestionLabel: 'Секретне питання',
+            regAnswerLabel: 'Відповідь на питання',
+            resetLoginLabel: 'Логін',
+            resetQuestionLabel: 'Секретне питання',
+            resetAnswerLabel: 'Відповідь',
+            resetNewPassLabel: 'Новий пароль',
+            resetNewPassConfirmLabel: 'Підтвердіть',
+            noAccount: 'Немає акаунта?',
+            haveAccount: 'Вже є акаунт?',
+            resetChangeBtn: 'Змінити пароль',
+            resetBackBtn: 'Повернутися назад',
+            // Placeholders
+            loginPlaceholder: 'Введіть логін',
+            passwordPlaceholder: 'Введіть пароль',
+            regLoginPlaceholder: 'Придумайте логін',
+            regPasswordPlaceholder: 'Придумайте пароль',
+            regPasswordConfirmPlaceholder: 'Повторіть пароль',
+            regAnswerPlaceholder: 'Введіть відповідь',
+            resetLoginPlaceholder: 'Введіть ваш логін',
+            resetAnswerPlaceholder: 'Введіть відповідь',
+            resetNewPassPlaceholder: 'Введіть новий пароль',
+            resetNewPassConfirmPlaceholder: 'Повторіть новий пароль',
+        },
+        pl: {
+            brandSub: 'Ewidencja czasu pracy',
+            labelDate: '📅 Data',
+            labelShift: '🔄 Zmiana',
+            labelStart: '⏰ Rozpoczęcie',
+            labelEnd: '⏰ Zakończenie',
+            labelComment: '📝 Komentarz',
+            addBtn: '➕ Dodaj',
+            updateBtn: '💾 Aktualizuj',
+            cancelBtn: '✖ Anuluj',
+            tableTitle: 'Wszystkie wpisy',
+            excelBtn: '📊 Excel',
+            clearAllBtn: '🗑 Usuń wszystkie',
+            thDate: 'Data',
+            thDay: 'Dzień',
+            thShift: 'Zmiana',
+            thStart: 'Rozpoczęcie',
+            thEnd: 'Zakończenie',
+            thTotal: 'Razem',
+            thOvertime: '+50%',
+            thWeekend: '+100%',
+            thNight: '+20%',
+            thComment: 'Komentarz',
+            thAction: 'Akcja',
+            statsTitle: '📊 Statystyka podsumowująca',
+            statsTotal: 'Godzin ogółem',
+            statsOvertime: 'Nadgodziny +50%',
+            statsWeekend: 'Nadgodziny +100%',
+            statsNight: 'Nocne (+20%)',
+            totalPrefix: 'Łącznie godzin:',
+            emptyMsg: 'Brak wpisów. Dodaj pierwszy!',
+            shift1: 'Pierwsza',
+            shift2: 'Druga',
+            shift3: 'Nocna',
+            days: ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'],
+            months: ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'],
+            alertNoDate: 'Wybierz datę.',
+            alertNoTime: 'Wybierz czas rozpoczęcia i zakończenia.',
+            alertShort: 'Czas pracy musi wynosić co najmniej 0,5 godziny.',
+            alertDelete: 'Usunąć wpis?',
+            alertDeleteAll: 'Usunąć WSZYSTKIE wpisy? To nieodwracalne.',
+            alertNoRecords: 'Brak wpisów dla wybranego miesiąca.',
+            placeholder: 'Co robiłeś?',
+            datePlaceholder: 'Wybierz datę',
+            authLoginTitle: 'Logowanie do NEOLOG',
+            authRegisterTitle: 'Rejestracja w NEOLOG',
+            authResetTitle: 'Odzyskiwanie hasła',
+            authLoginBtn: 'Zaloguj',
+            authRegisterBtn: 'Zarejestruj',
+            authSwitchLogin: 'Masz już konto? Zaloguj',
+            authSwitchRegister: 'Nie masz konta? Zarejestruj',
+            duplicateError: 'Wpis na tę datę i zmianę już istnieje. Chcesz go edytować?',
+            excelFilename: 'Ewidencja_',
+            alertEmptyFields: 'Wypełnij wszystkie pola',
+            alertWrongLogin: 'Nieprawidłowy login lub hasło',
+            alertPasswordsMatch: 'Hasła nie są zgodne',
+            alertLoginShort: 'Login musi mieć co najmniej 3 znaki',
+            alertPasswordShort: 'Hasło musi mieć co najmniej 3 znaki',
+            alertUserExists: 'Użytkownik o takim loginie już istnieje',
+            alertUserNotFound: 'Użytkownik nie znaleziony',
+            alertWrongAnswer: 'Nieprawidłowa odpowiedź na pytanie',
+            resetCorrectAnswer: 'Odpowiedź poprawna! Wprowadź nowe hasło.',
+            passwordChanged: 'Hasło zmienione! Teraz się zaloguj.',
+            registerSuccess: 'Rejestracja udana! Teraz się zaloguj.',
+            confirmEdit: 'Czy na pewno chcesz zaktualizować ten wpis?',
+            editSuccess: 'Wpis zaktualizowany',
+            addSuccess: 'Wpis dodany',
+            deleteSuccess: 'Wpis usunięty',
+            clearSuccess: 'Wszystkie wpisy usunięte',
+            excelSuccess: 'Eksport Excel zakończony ({count} wpisów)',
+            adminTitle: 'Zarządzanie użytkownikami',
+            adminNoUsers: 'Brak zarejestrowanych użytkowników.',
+            adminChangePass: 'Zmień hasło',
+            adminSavePass: 'Zapisz',
+            adminCancel: 'Anuluj',
+            adminQuestionLabel: 'Pytanie tajne',
+            adminDelete: 'Usuń',
+            adminDeleteConfirm: 'Usunąć konto "{login}"? To nieodwracalne.',
+            adminSelfDelete: 'Nie można usunąć siebie',
+            adminUserDeleted: 'Użytkownik "{login}" został usunięty.',
+            adminPassChanged: 'Hasło zmienione dla',
+            adminNewPassPlaceholder: 'Nowe hasło',
+            adminConfirmPassPlaceholder: 'Potwierdź hasło',
+            userNotFoundSelect: 'Użytkownik nie znaleziony',
+            loginLabel: 'Login',
+            passwordLabel: 'Hasło',
+            regLoginLabel: 'Login',
+            regPasswordLabel: 'Hasło',
+            regPasswordConfirmLabel: 'Potwierdź hasło',
+            regQuestionLabel: 'Pytanie tajne',
+            regAnswerLabel: 'Odpowiedź na pytanie',
+            resetLoginLabel: 'Login',
+            resetQuestionLabel: 'Pytanie tajne',
+            resetAnswerLabel: 'Odpowiedź',
+            resetNewPassLabel: 'Nowe hasło',
+            resetNewPassConfirmLabel: 'Potwierdź',
+            noAccount: 'Nie masz konta?',
+            haveAccount: 'Masz już konto?',
+            resetChangeBtn: 'Zmień hasło',
+            resetBackBtn: 'Wróć',
+            // Placeholders
+            loginPlaceholder: 'Wprowadź login',
+            passwordPlaceholder: 'Wprowadź hasło',
+            regLoginPlaceholder: 'Wymyśl login',
+            regPasswordPlaceholder: 'Wymyśl hasło',
+            regPasswordConfirmPlaceholder: 'Powtórz hasło',
+            regAnswerPlaceholder: 'Wprowadź odpowiedź',
+            resetLoginPlaceholder: 'Wprowadź swój login',
+            resetAnswerPlaceholder: 'Wprowadź odpowiedź',
+            resetNewPassPlaceholder: 'Wprowadź nowe hasło',
+            resetNewPassConfirmPlaceholder: 'Powtórz nowe hasło',
+        }
+    };
+
+    // ============================================================
+    // FLATPICKR
+    // ============================================================
+    const dateInput = document.getElementById('inputDate');
+    let flatpickrInstance = null;
+    function initFlatpickr(lang) {
+        let locale = lang === 'uk' ? window.flatpickr.l10ns.uk : window.flatpickr.l10ns.pl;
+        if (!locale) locale = window.flatpickr.l10ns.default;
+        if (flatpickrInstance) flatpickrInstance.destroy();
+        flatpickrInstance = flatpickr(dateInput, {
+            locale: locale,
+            dateFormat: 'Y-m-d',
+            allowInput: true,
+            placeholder: translations.datePlaceholder,
+        });
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth()+1).padStart(2,'0');
+        const dd = String(today.getDate()).padStart(2,'0');
+        flatpickrInstance.setDate(`${yyyy}-${mm}-${dd}`);
+    }
+
+    // ============================================================
+    // ЗАСТОСУВАННЯ ПЕРЕКЛАДІВ
+    // ============================================================
+    let currentLang = localStorage.getItem('neolog_lang') || 'uk';
+    let translations = LANG[currentLang];
+
+    function applyTranslations() {
+        const t = translations;
+        document.getElementById('brandSub').textContent = t.brandSub;
+        document.getElementById('labelDate').textContent = t.labelDate;
+        document.getElementById('labelShift').textContent = t.labelShift;
+        document.getElementById('labelStart').textContent = t.labelStart;
+        document.getElementById('labelEnd').textContent = t.labelEnd;
+        document.getElementById('labelComment').textContent = t.labelComment;
+        document.getElementById('addBtn').textContent = editingId !== null ? t.updateBtn : t.addBtn;
+        document.getElementById('cancelBtn').textContent = t.cancelBtn;
+        document.getElementById('tableTitle').textContent = t.tableTitle;
+        document.getElementById('excelBtn').textContent = t.excelBtn;
+        document.getElementById('clearAllBtn').textContent = t.clearAllBtn;
+        document.getElementById('thDate').textContent = t.thDate;
+        document.getElementById('thDay').textContent = t.thDay;
+        document.getElementById('thShift').textContent = t.thShift;
+        document.getElementById('thStart').textContent = t.thStart;
+        document.getElementById('thEnd').textContent = t.thEnd;
+        document.getElementById('thTotal').textContent = t.thTotal;
+        document.getElementById('thOvertime').textContent = t.thOvertime;
+        document.getElementById('thWeekend').textContent = t.thWeekend;
+        document.getElementById('thNight').textContent = t.thNight;
+        document.getElementById('thComment').textContent = t.thComment;
+        document.getElementById('thAction').textContent = t.thAction;
+        document.getElementById('statsTitle').textContent = t.statsTitle;
+        document.getElementById('inputComment').placeholder = t.placeholder;
+        if (flatpickrInstance) flatpickrInstance.set('placeholder', t.datePlaceholder);
+
+        // Оновлюємо всі placeholder
+        document.getElementById('loginInput').placeholder = t.loginPlaceholder;
+        document.getElementById('passwordInput').placeholder = t.passwordPlaceholder;
+        document.getElementById('regLoginInput').placeholder = t.regLoginPlaceholder;
+        document.getElementById('regPasswordInput').placeholder = t.regPasswordPlaceholder;
+        document.getElementById('regPasswordConfirm').placeholder = t.regPasswordConfirmPlaceholder;
+        document.getElementById('regAnswer').placeholder = t.regAnswerPlaceholder;
+        document.getElementById('resetLogin').placeholder = t.resetLoginPlaceholder;
+        document.getElementById('resetAnswer').placeholder = t.resetAnswerPlaceholder;
+        document.getElementById('resetNewPass').placeholder = t.resetNewPassPlaceholder;
+        document.getElementById('resetNewPassConfirm').placeholder = t.resetNewPassConfirmPlaceholder;
+
+        const isLogin = loginForm.style.display !== 'none';
+        const isRegister = registerForm.style.display !== 'none';
+        document.getElementById('authTitle').textContent = isLogin ? t.authLoginTitle : (isRegister ? t.authRegisterTitle : t.authResetTitle);
+        loginBtn.textContent = t.authLoginBtn;
+        registerBtn.textContent = t.authRegisterBtn;
+        switchToLogin.textContent = t.authSwitchLogin;
+        switchToRegister.textContent = t.authSwitchRegister;
+        document.getElementById('noAccount').textContent = t.noAccount;
+        document.getElementById('haveAccount').textContent = t.haveAccount;
+        const forgotLinkEl = document.querySelector('.forgot-link a');
+        if (forgotLinkEl) forgotLinkEl.textContent = isLogin ? (currentLang === 'uk' ? 'Забули пароль?' : 'Zapomniałeś hasła?') : '';
+
+        document.getElementById('loginLabel').textContent = t.loginLabel;
+        document.getElementById('passwordLabel').textContent = t.passwordLabel;
+        document.getElementById('regLoginLabel').textContent = t.regLoginLabel;
+        document.getElementById('regPasswordLabel').textContent = t.regPasswordLabel;
+        document.getElementById('regPasswordConfirmLabel').textContent = t.regPasswordConfirmLabel;
+        document.getElementById('regQuestionLabel').textContent = t.regQuestionLabel;
+        document.getElementById('regAnswerLabel').textContent = t.regAnswerLabel;
+        document.getElementById('resetLoginLabel').textContent = t.resetLoginLabel;
+        document.getElementById('resetQuestionLabel').textContent = t.resetQuestionLabel;
+        document.getElementById('resetAnswerLabel').textContent = t.resetAnswerLabel;
+        document.getElementById('resetNewPassLabel').textContent = t.resetNewPassLabel;
+        document.getElementById('resetNewPassConfirmLabel').textContent = t.resetNewPassConfirmLabel;
+        document.getElementById('resetSaveBtn').textContent = t.resetChangeBtn;
+        document.getElementById('resetBackBtn').textContent = t.resetBackBtn;
+
+        document.getElementById('adminModalTitle').textContent = t.adminTitle;
+
+        document.querySelectorAll('.header .lang-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        });
+        document.querySelectorAll('.auth-container .lang-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        });
+
+        updateShiftOptions();
+    }
+
+    function updateShiftOptions() {
+        const t = translations;
+        const shiftSelect = document.getElementById('inputShift');
+        for (let opt of shiftSelect.options) {
+            const val = opt.value;
+            if (val === '1') opt.text = `${t.shift1} (06:00–14:00)`;
+            else if (val === '2') opt.text = `${t.shift2} (14:00–22:00)`;
+            else if (val === '3') opt.text = `${t.shift3} (22:00–06:00)`;
+        }
+    }
+
+    // ============================================================
+    // ЗМІНА МОВИ
+    // ============================================================
+    function setLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('neolog_lang', lang);
+        translations = LANG[lang];
+        document.documentElement.lang = lang;
+        applyTranslations();
+        if (appMain.classList.contains('active')) {
+            initFlatpickr(lang);
+            populateFilterSelects();
+            applyFilter();
+            renderAll();
+        } else {
+            applyTranslations();
+            const login = resetLogin.value.trim();
+            if (login) loadUserQuestion(login);
+        }
+    }
+
+    document.getElementById('langUk').addEventListener('click', () => setLanguage('uk'));
+    document.getElementById('langPl').addEventListener('click', () => setLanguage('pl'));
+    authLangUk.addEventListener('click', () => setLanguage('uk'));
+    authLangPl.addEventListener('click', () => setLanguage('pl'));
+
+    // ============================================================
+    // ОСНОВНА ЛОГІКА
+    // ============================================================
+    const STORAGE_KEY_PREFIX = 'workTimeRecords_';
+    let records = [];
+    let editingId = null;
+
+    function getStorageKey() {
+        return STORAGE_KEY_PREFIX + currentUser;
+    }
+
+    const inputShift = document.getElementById('inputShift');
+    const inputStart = document.getElementById('inputStart');
+    const inputEnd = document.getElementById('inputEnd');
+    const inputComment = document.getElementById('inputComment');
+    const addBtn = document.getElementById('addBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const tableBody = document.getElementById('tableBody');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const statsContainer = document.getElementById('statsContainer');
+    const excelBtn = document.getElementById('excelBtn');
+    const filterMonth = document.getElementById('filterMonth');
+    const filterYear = document.getElementById('filterYear');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
+    function populateHourSelects() {
+        [inputStart, inputEnd].forEach(sel => {
+            sel.innerHTML = '';
+            for (let i=0; i<24; i++) {
+                const opt = document.createElement('option');
+                const val = String(i).padStart(2,'0')+':00';
+                opt.value = val; opt.textContent = val;
+                sel.appendChild(opt);
+            }
+        });
+    }
+    populateHourSelects();
+
+    const SHIFT_START = { '1':'06:00', '2':'14:00', '3':'22:00' };
+    const SHIFT_END   = { '1':'14:00', '2':'22:00', '3':'06:00' };
+    function updateTimes() {
+        const shift = inputShift.value;
+        inputStart.value = SHIFT_START[shift] || '06:00';
+        inputEnd.value   = SHIFT_END[shift]   || '14:00';
+    }
+    inputShift.addEventListener('change', updateTimes);
+    updateTimes();
+
+    // ============================================================
+    // СВЯТКОВІ ДНІ (ПОЛЬЩА)
+    // ============================================================
+    function getPolishHolidays(year) {
+        const fixed = [
+            [1, 1], [1, 6], [5, 1], [5, 3], [8, 15], [11, 1], [11, 11], [12, 25], [12, 26]
+        ];
+        function easterDate(y) {
+            const a = y % 19;
+            const b = Math.floor(y / 100);
+            const c = y % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const month = Math.floor((h + l - 7 * m + 114) / 31);
+            const day = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(y, month - 1, day);
+        }
+        const easter = easterDate(year);
+        const easterMonday = new Date(easter); easterMonday.setDate(easter.getDate() + 1);
+        const ascension = new Date(easter); ascension.setDate(easter.getDate() + 39);
+        const corpusChristi = new Date(easter); corpusChristi.setDate(easter.getDate() + 60);
+        const holidays = fixed.map(([m, d]) => new Date(year, m - 1, d));
+        holidays.push(easter, easterMonday, ascension, corpusChristi);
+        return holidays;
+    }
+
+    function isHoliday(dateStr) {
+        const date = new Date(dateStr + 'T00:00:00');
+        const year = date.getFullYear();
+        const holidays = getPolishHolidays(year);
+        return holidays.some(h => 
+            h.getFullYear() === date.getFullYear() &&
+            h.getMonth() === date.getMonth() &&
+            h.getDate() === date.getDate()
+        );
+    }
+
+    // ============================================================
+    // ФІЛЬТР
+    // ============================================================
+    function populateFilterSelects() {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth();
+
+        filterYear.innerHTML = '';
+        for (let y = currentYear; y >= currentYear - 5; y--) {
+            const opt = document.createElement('option');
+            opt.value = y; opt.textContent = y;
+            filterYear.appendChild(opt);
+        }
+        filterYear.value = currentYear;
+
+        filterMonth.innerHTML = '';
+        translations.months.forEach((m, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx; opt.textContent = m;
+            filterMonth.appendChild(opt);
+        });
+        filterMonth.value = currentMonth;
+    }
+
+    function getFilteredRecords() {
+        const year = parseInt(filterYear.value);
+        const month = parseInt(filterMonth.value);
+        return records.filter(r => {
+            const parts = r.date.split('-');
+            const recYear = parseInt(parts[0]);
+            const recMonth = parseInt(parts[1]) - 1;
+            return recYear === year && recMonth === month;
+        }).slice(0, 200);
+    }
+
+    function applyFilter() {
+        const filtered = getFilteredRecords();
+        renderTable(filtered);
+        renderStats(filtered);
+    }
+
+    filterMonth.addEventListener('change', applyFilter);
+    filterYear.addEventListener('change', applyFilter);
+
+    // ============================================================
+    // РОЗРАХУНКИ
+    // ============================================================
+    function getDayOfWeek(dateStr) {
+        return translations.days[new Date(dateStr+'T00:00:00').getDay()];
+    }
+    function getDayNumber(dateStr) {
+        return new Date(dateStr+'T00:00:00').getDay();
+    }
+
+    function calculateHours(dateStr, startTime, endTime, shift) {
+        const toMinutes = (t) => parseInt(t.split(':')[0]) * 60;
+        let startMin = toMinutes(startTime);
+        let endMin   = toMinutes(endTime);
+        let totalMinutes = endMin - startMin;
+        if (totalMinutes <= 0) totalMinutes += 1440;
+        if (totalMinutes <= 0) return { total:0, normal:0, overtime:0, weekend:0, night:0 };
+
+        const dayOfWeek = getDayNumber(dateStr);
+        const isSunday = (dayOfWeek === 0);
+        const isSaturday = (dayOfWeek === 6);
+        const isWeekend = (isSaturday || isSunday);
+        const isHolidayDay = isHoliday(dateStr);
+
+        let normal = 0, overtime = 0, weekend = 0, night = 0;
+        const step = 60;
+        let processed = 0;
+        let currentMin = startMin;
+
+        function isNight(min) {
+            return (min >= 1320 && min < 1440) || (min >= 0 && min < 360);
+        }
+        const isSpecialSunday = (shift === 3 && isSunday);
+
+        while (processed < totalMinutes) {
+            const remaining = totalMinutes - processed;
+            const stepMin = Math.min(step, remaining);
+            if (stepMin <= 0) break;
+
+            let category = 'normal';
+            if (isWeekend || isHolidayDay) {
+                if (isSpecialSunday) {
+                    const mins = currentMin;
+                    if (mins >= 18*60 && mins < 22*60) category = 'overtime';
+                    else if (isNight(mins)) category = 'night';
+                    else category = 'normal';
+                } else {
+                    category = 'weekend';
+                }
+            } else {
+                const normalLimit = 8 * 60;
+                if (processed < normalLimit) {
+                    if (isNight(currentMin)) {
+                        category = 'night';
+                    } else {
+                        category = 'normal';
+                    }
+                    const canNormal = Math.min(stepMin, normalLimit - processed);
+                    const overPart = stepMin - canNormal;
+                    if (overPart > 0) {
+                        if (canNormal > 0) {
+                            if (isNight(currentMin)) normal += canNormal / 60;
+                            else normal += canNormal / 60;
+                            processed += canNormal;
+                            currentMin += canNormal;
+                            if (currentMin >= 1440) currentMin -= 1440;
+                            if (overPart > 0) continue;
+                            else break;
+                        } else {
+                            category = 'overtime';
+                        }
+                    } else {
+                        if (isNight(currentMin)) category = 'night';
+                        else category = 'normal';
+                    }
+                } else {
+                    category = 'overtime';
+                }
+            }
+
+            if (category === 'normal') normal += stepMin / 60;
+            else if (category === 'overtime') overtime += stepMin / 60;
+            else if (category === 'weekend') weekend += stepMin / 60;
+            else if (category === 'night') night += stepMin / 60;
+
+            if (isNight(currentMin) && category !== 'night') {
+                night += stepMin / 60;
+            }
+
+            processed += stepMin;
+            currentMin += stepMin;
+            if (currentMin >= 1440) currentMin -= 1440;
+        }
+
+        const round = (v) => Math.round(v * 10) / 10;
+        return {
+            total: round(totalMinutes / 60),
+            normal: round(normal),
+            overtime: round(overtime),
+            weekend: round(weekend),
+            night: round(night)
+        };
+    }
+
+    // ============================================================
+    // ЗБЕРЕЖЕННЯ / ЗАВАНТАЖЕННЯ
+    // ============================================================
+    function loadRecords() {
+        const key = getStorageKey();
+        const stored = localStorage.getItem(key);
+        if (stored) {
+            try { records = JSON.parse(stored); } catch(e) { records = []; }
+        } else {
+            records = [];
+        }
+        applyFilter();
+    }
+
+    function saveRecords() {
+        const key = getStorageKey();
+        localStorage.setItem(key, JSON.stringify(records));
+    }
+
+    // ============================================================
+    // ДОДАВАННЯ / РЕДАГУВАННЯ
+    // ============================================================
+    function findDuplicate(date, shift, excludeId) {
+        return records.find(r => r.date === date && r.shift === shift && r.id !== excludeId);
+    }
+
+    function addOrUpdateRecord() {
+        const date = dateInput.value;
+        const shift = parseInt(inputShift.value);
+        const startTime = inputStart.value;
+        const endTime = inputEnd.value;
+        const comment = inputComment.value.trim() || '';
+
+        if (!date) { showToast(translations.alertNoDate, 'error'); return; }
+        if (!startTime || !endTime) { showToast(translations.alertNoTime, 'error'); return; }
+
+        let startMin = parseInt(startTime.split(':')[0]) * 60;
+        let endMin = parseInt(endTime.split(':')[0]) * 60;
+        let diff = endMin - startMin;
+        if (diff <= 0) diff += 1440;
+        if (diff < 30) { showToast(translations.alertShort, 'error'); return; }
+
+        const duplicate = findDuplicate(date, shift, editingId);
+        if (duplicate) {
+            if (confirm(translations.duplicateError)) {
+                editRecord(duplicate.id);
+            }
+            return;
+        }
+
+        const calc = calculateHours(date, startTime, endTime, shift);
+
+        if (editingId !== null) {
+            if (!confirm(translations.confirmEdit)) return;
+            const idx = records.findIndex(r => r.id === editingId);
+            if (idx !== -1) {
+                records[idx] = { ...records[idx], date, startTime, endTime, shift, comment,
+                    normal: calc.normal, overtime: calc.overtime, weekend: calc.weekend, night: calc.night,
+                    duration: calc.total };
+                saveRecords();
+                cancelEdit();
+                updateFilterByDate(date);
+                applyFilter();
+                showToast(translations.editSuccess, 'success');
+            }
+        } else {
+            const newRecord = {
+                id: Date.now(), date, startTime, endTime, shift, comment,
+                normal: calc.normal, overtime: calc.overtime, weekend: calc.weekend, night: calc.night,
+                duration: calc.total
+            };
+            records.push(newRecord);
+            saveRecords();
+            applyFilter();
+            inputComment.value = '';
+            document.activeElement?.blur();
+            updateFilterByDate(date);
+            applyFilter();
+            showToast(translations.addSuccess, 'success');
+        }
+    }
+
+    function updateFilterByDate(dateStr) {
+        if (!dateStr) return;
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return;
+        const year = parseInt(parts[0]);
+        const month = parseInt(parts[1]) - 1;
+        let yearExists = false;
+        for (let opt of filterYear.options) {
+            if (parseInt(opt.value) === year) {
+                yearExists = true;
+                break;
+            }
+        }
+        if (yearExists) {
+            filterYear.value = year;
+        } else {
+            const opt = document.createElement('option');
+            opt.value = year;
+            opt.textContent = year;
+            filterYear.appendChild(opt);
+            filterYear.value = year;
+        }
+        filterMonth.value = month;
+    }
+
+    function editRecord(id) {
+        const rec = records.find(r => r.id === id);
+        if (!rec) return;
+        dateInput.value = rec.date;
+        inputShift.value = rec.shift;
+        inputStart.value = rec.startTime;
+        inputEnd.value = rec.endTime;
+        inputComment.value = rec.comment || '';
+        editingId = id;
+        cancelBtn.style.display = 'inline-flex';
+        applyTranslations();
+        document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        editingId = null;
+        cancelBtn.style.display = 'none';
+        inputComment.value = '';
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth()+1).padStart(2,'0');
+        const dd = String(today.getDate()).padStart(2,'0');
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+        updateTimes();
+        applyTranslations();
+    }
+
+    function deleteRecord(id) {
+        if (!confirm(translations.alertDelete)) return;
+        records = records.filter(r => r.id !== id);
+        saveRecords();
+        if (editingId === id) cancelEdit();
+        applyFilter();
+        showToast(translations.deleteSuccess, 'info');
+    }
+
+    function clearAllRecords() {
+        if (!confirm(translations.alertDeleteAll)) return;
+        records = [];
+        saveRecords();
+        cancelEdit();
+        applyFilter();
+        showToast(translations.clearSuccess, 'info');
+    }
+
+    // ============================================================
+    // ВІДОБРАЖЕННЯ
+    // ============================================================
+    function renderTable(filtered = null) {
+        const t = translations;
+        const data = filtered !== null ? filtered : getFilteredRecords();
+
+        if (data.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="11" class="empty-msg">${t.emptyMsg}</td></tr>`;
+            totalDisplay.textContent = `${t.totalPrefix} 0`;
+            return;
+        }
+
+        const sorted = [...data].sort((a,b) => {
+            if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+            return a.startTime.localeCompare(b.startTime) * -1;
+        });
+
+        let html = '';
+        let totalHours = 0;
+        const shiftClasses = {1:'shift-1',2:'shift-2',3:'shift-3'};
+        sorted.forEach(r => {
+            totalHours += r.duration;
+            const day = getDayOfWeek(r.date);
+            const shiftLabel = t[`shift${r.shift}`] || r.shift;
+            html += `
+                <tr>
+                    <td>${r.date}</td>
+                    <td>${day}</td>
+                    <td><span class="shift-indicator ${shiftClasses[r.shift]||''}">${shiftLabel}</span></td>
+                    <td>${r.startTime}</td>
+                    <td>${r.endTime}</td>
+                    <td><strong>${r.duration}</strong></td>
+                    <td>${r.overtime || 0}</td>
+                    <td>${r.weekend || 0}</td>
+                    <td>${r.night || 0}</td>
+                    <td>${r.comment || '-'}</td>
+                    <td style="display:flex; gap:4px; justify-content:center;">
+                        <button class="btn btn-primary btn-small" style="height:30px; padding:0 8px; font-size:11px; box-shadow:none;" onclick="editRecord(${r.id})">✏️</button>
+                        <button class="btn btn-danger btn-small" style="height:30px; padding:0 8px; font-size:11px; box-shadow:none;" onclick="deleteRecord(${r.id})">✕</button>
+                    </td>
+                </tr>
+            `;
+        });
+        tableBody.innerHTML = html;
+        totalDisplay.textContent = `${t.totalPrefix} ${totalHours.toFixed(1)}`;
+    }
+
+    function renderStats(filtered = null) {
+        const t = translations;
+        const data = filtered !== null ? filtered : getFilteredRecords();
+
+        if (data.length === 0) {
+            statsContainer.innerHTML = `<div class="stat-item">${t.emptyMsg}</div>`;
+            return;
+        }
+        let totalOvertime=0, totalWeekend=0, totalNight=0;
+        data.forEach(r => {
+            totalOvertime += r.overtime || 0;
+            totalWeekend += r.weekend || 0;
+            totalNight += r.night || 0;
+        });
+        const totalAll = data.reduce((s,r) => s + r.duration, 0);
+        statsContainer.innerHTML = `
+            <div class="stat-item stat-highlight">
+                <div class="num">${totalAll.toFixed(1)}</div>
+                <div class="label">🔵 ${t.statsTotal}</div>
+            </div>
+            <div class="stat-item">
+                <div class="num">${totalOvertime.toFixed(1)}</div>
+                <div class="label">🟧 ${t.statsOvertime}</div>
+            </div>
+            <div class="stat-item">
+                <div class="num">${totalWeekend.toFixed(1)}</div>
+                <div class="label">🟥 ${t.statsWeekend}</div>
+            </div>
+            <div class="stat-item">
+                <div class="num">${totalNight.toFixed(1)}</div>
+                <div class="label">🌙 ${t.statsNight}</div>
+            </div>
+        `;
+    }
+
+    function renderAll() {
+        applyFilter();
+    }
+
+    // ============================================================
+    // ЕКСПОРТ В EXCEL
+    // ============================================================
+    function exportExcel() {
+        const data = getFilteredRecords();
+        if (data.length === 0) {
+            showToast(translations.alertNoRecords, 'error');
+            return;
+        }
+
+        const t = translations;
+        const rows = [
+            [t.thDate, t.thDay, t.thShift, t.thStart, t.thEnd, t.thTotal, t.thOvertime, t.thWeekend, t.thNight, t.thComment]
+        ];
+
+        data.forEach(r => {
+            const day = getDayOfWeek(r.date);
+            const shiftLabel = t[`shift${r.shift}`] || r.shift;
+            rows.push([
+                r.date,
+                day,
+                shiftLabel,
+                r.startTime,
+                r.endTime,
+                r.duration,
+                r.overtime || 0,
+                r.weekend || 0,
+                r.night || 0,
+                r.comment || ''
+            ]);
+        });
+
+        const totalAll = data.reduce((s,r) => s + r.duration, 0);
+        const totalOvertime = data.reduce((s,r) => s + (r.overtime || 0), 0);
+        const totalWeekend = data.reduce((s,r) => s + (r.weekend || 0), 0);
+        const totalNight = data.reduce((s,r) => s + (r.night || 0), 0);
+        rows.push([
+            'ВСЬОГО', '', '', '', '',
+            totalAll.toFixed(1),
+            totalOvertime.toFixed(1),
+            totalWeekend.toFixed(1),
+            totalNight.toFixed(1),
+            ''
+        ]);
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 10 }, { wch: 10 },
+                       { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 20 }];
+        XLSX.utils.book_append_sheet(wb, ws, 'Табель');
+
+        const monthName = translations.months[parseInt(filterMonth.value)];
+        const year = filterYear.value;
+        const filename = `${translations.excelFilename}${monthName}_${year}.xlsx`;
+        XLSX.writeFile(wb, filename);
+        showToast(translations.excelSuccess.replace('{count}', data.length), 'success');
+    }
+
+    excelBtn.addEventListener('click', exportExcel);
+
+    // ============================================================
+    // ПІДПИСКИ
+    // ============================================================
+    addBtn.addEventListener('click', addOrUpdateRecord);
+    cancelBtn.addEventListener('click', cancelEdit);
+    clearAllBtn.addEventListener('click', clearAllRecords);
+    inputComment.addEventListener('keydown', e => { if (e.key === 'Enter') addOrUpdateRecord(); });
+
+    loginBtn.addEventListener('click', login);
+    registerBtn.addEventListener('click', register);
+    logoutBtn.addEventListener('click', logout);
+    passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    regPasswordConfirm.addEventListener('keydown', e => { if (e.key === 'Enter') register(); });
+    resetLogin.addEventListener('keydown', e => { if (e.key === 'Enter') handleResetPassword(); });
+    resetSaveBtn.addEventListener('click', handleResetPassword);
+    resetBackBtn.addEventListener('click', showLoginForm);
+    themeToggle.addEventListener('click', toggleTheme);
+
+    // ============================================================
+    // ЗАВАНТАЖЕННЯ
+    // ============================================================
+    (async function init() {
+        loadTheme();
+        applyTranslations();
+        const auth = await checkAuth();
+        if (!auth) {
+            showLoginForm();
+            applyTranslations();
+        }
+        const oldResetBtn = document.getElementById('resetBtn');
+        if (oldResetBtn) oldResetBtn.remove();
+    })();
+</script>
+</body>
+</html>
